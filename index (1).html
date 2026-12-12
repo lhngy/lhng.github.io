@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Germaine · UX designer</title>
+<meta name="description" content="Portfolio of Germaine, UX designer with 4+ years of experience in public sector digital services.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #121417;
+    --fg: #fdfdfd;
+    --muted: #9aa0a6;
+    --rule: #2a2f36;
+    --accent: #8fd3c9;
+    --serif: "Newsreader", Georgia, "Times New Roman", serif;
+    --sans: "Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    color-scheme: dark;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 400 1rem/1.6 var(--sans); }
+  a { color: inherit; }
+  button { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 2px; }
+  [hidden] { display: none !important; }
+
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 0 clamp(1.25rem, 4vw, 3rem); }
+  .skip { position: absolute; left: -999px; top: 0; background: var(--fg); color: var(--bg); padding: 0.5rem 1rem; }
+  .skip:focus { left: 1rem; top: 1rem; }
+
+  /* Loader: plays once per session, slides up to reveal the page */
+  #loader {
+    position: fixed; inset: 0; z-index: 100; background: var(--bg);
+    display: grid; place-items: center;
+    transition: transform 0.9s cubic-bezier(0.7, 0, 0.2, 1);
+  }
+  #loader.done { transform: translateY(-100%); }
+  #loader .loader-name { position: absolute; top: 1.5rem; left: clamp(1.25rem, 4vw, 3rem); margin: 0; font: 500 1.1rem var(--serif); }
+  #count { font: 400 clamp(5rem, 20vw, 14rem)/1 var(--serif); font-variant-numeric: tabular-nums; letter-spacing: -0.04em; margin: 0; }
+
+  /* Cursor trail: decorative, desktop only */
+  #trail { position: fixed; inset: 0; pointer-events: none; z-index: 50; }
+
+  /* Header */
+  header.top { display: flex; justify-content: space-between; align-items: center; gap: 1.5rem; flex-wrap: wrap; padding: 1.5rem 0; }
+  .brand { display: flex; align-items: baseline; gap: 1rem; flex-wrap: wrap; }
+  .name { font: 500 1.2rem var(--serif); text-decoration: none; }
+  .title { color: var(--muted); font-size: 0.95rem; }
+  nav { display: flex; gap: 1.5rem; }
+  nav a { text-decoration: none; color: var(--muted); }
+  nav a:hover { color: var(--fg); }
+
+  /* Hero */
+  .hero { min-height: 80vh; display: flex; flex-direction: column; justify-content: center; padding: 4rem 0; }
+  h1 { font: 500 clamp(2.75rem, 8vw, 7.5rem)/0.98 var(--serif); letter-spacing: -0.025em; margin: 0 0 2rem; max-width: 14ch; }
+  .lede { color: var(--muted); font-size: 1.15rem; max-width: 56ch; margin: 0; }
+
+  section.block { padding: 6rem 0 0; }
+  h2.label { font: 500 1.75rem var(--serif); margin: 0 0 2rem; }
+
+  /* Work list */
+  .work-list { list-style: none; margin: 0; padding: 0; border-bottom: 1px solid var(--rule); }
+  .work-list li { border-top: 1px solid var(--rule); }
+  .work-list a { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; flex-wrap: wrap; padding: 1.75rem 0; text-decoration: none; }
+  .w-title { font: 500 clamp(1.6rem, 3.5vw, 2.6rem)/1.15 var(--serif); transition: transform 0.35s ease, color 0.35s ease; }
+  .w-meta { color: var(--muted); font-size: 0.95rem; }
+  .work-list a:hover .w-title, .work-list a:focus-visible .w-title { transform: translateX(0.75rem); color: var(--accent); }
+
+  /* About */
+  .about { display: grid; gap: 2rem; }
+  .about p { max-width: 58ch; margin: 0 0 1rem; color: var(--muted); }
+  .about p:first-child { color: var(--fg); font-size: 1.25rem; }
+  .skills { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .skills li { border: 1px solid var(--rule); padding: 0.8rem; font-size: 0.9rem; color: var(--muted); }
+
+  /* Large CTA footer */
+  .cta { padding-top: 3rem; padding-bottom: 3rem; border-top: 1px solid var(--rule); margin-top: 6rem; }
+  .cta-link {
+    display: inline-block; font: 500 clamp(3.5rem, 13vw, 11rem)/0.95 var(--serif);
+    letter-spacing: -0.03em; text-decoration: none; transition: color 0.3s ease;
+  }
+  .cta-link:hover { color: var(--accent); }
+  .cta-row { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; margin-top: 2rem; }
+  .cta-row a, .copy-email {
+    background: none; border: 1px solid var(--rule); padding: 0.45rem 0.9rem;
+    text-decoration: none; cursor: pointer; font-size: 0.9rem; color: var(--muted);
+  }
+  .cta-row a:hover, .copy-email:hover { color: var(--fg); border-color: var(--muted); }
+  #copy-status { color: var(--muted); font-size: 0.875rem; }
+  footer { padding: 2rem 0 3rem; color: var(--muted); font-size: 0.875rem; }
+
+  /* Case study page */
+  .case { padding-top: 2rem; padding-bottom: 6rem; max-width: 860px; }
+  .back {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 2.75rem; height: 2.75rem; border: 1px solid var(--rule);
+    color: var(--muted); text-decoration: none;
+  }
+  .back:hover { color: var(--fg); border-color: var(--muted); }
+  .case h1 { font-size: clamp(2.5rem, 6vw, 4.5rem); margin: 3rem 0 1rem; max-width: 20ch; }
+  .case .meta { color: var(--muted); margin: 0 0 3rem; }
+  .case-logo { display: block; height: 96px; width: auto; margin: 3rem 0 0; }
+  .case section { border-top: 1px solid var(--rule); padding: 2rem 0; }
+  .case h2 { font: 500 1.4rem var(--serif); margin: 0 0 0.75rem; }
+  .case p { margin: 0; max-width: 62ch; color: var(--muted); }
+  .case .outcome { color: var(--accent); font-weight: 500; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .hero h1 { animation: rise 0.8s ease-out both 0.2s; }
+    @keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { transition-duration: 0.01ms !important; animation: none !important; }
+  }
+  @media (min-width: 800px) {
+    .about { grid-template-columns: 1.4fr 1fr; }
+  }
+  /* Page transition, where the browser supports the View Transitions API */
+  @view-transition { navigation: auto; }
+</style>
+</head>
+<body>
+<div id="loader" aria-hidden="true">
+  <p class="loader-name">Germaine</p>
+  <p id="count">0</p>
+</div>
+<canvas id="trail" aria-hidden="true"></canvas>
+
+<a class="skip" href="#work">Skip to work</a>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand"><a class="name" href="#top">Germaine</a><span class="title">UI UX Designer</span></div>
+    <nav aria-label="Primary">
+      <a href="#work">Work</a>
+      <a href="#about">About</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </header>
+</div>
+
+<main>
+  <div id="home">
+    <div class="wrap">
+      <section class="hero" id="top">
+        <h1>Hi, I'm Germaine.</h1>
+        <p class="lede">I design digital experiences as a UX designer with four years of experience in public sector services, focused on clarity and efficiency in complex, high-stakes systems.</p>
+      </section>
+
+      <section class="block" id="work" aria-labelledby="work-h">
+        <h2 class="label" id="work-h">Selected work</h2>
+        <ul class="work-list" id="work-list"></ul>
+      </section>
+
+      <section class="block" id="about" aria-labelledby="about-h">
+        <h2 class="label" id="about-h">About</h2>
+        <div class="about">
+          <div>
+            <p>I work at the point where research, interaction design, and the realities of public institutions meet. I care most about the parts people only notice when they break: the wording of an error message, the order of questions, the document someone has to upload again.</p>
+            <p>I'm looking for UX roles where research and public service design meet.</p>
+          </div>
+          <ul class="skills">
+            <li>User research</li>
+            <li>Usability testing</li>
+            <li>Service design</li>
+            <li>Interaction design</li>
+            <li>Content design</li>
+            <li>WCAG accessibility</li>
+            <li>Figma</li>
+          </ul>
+        </div>
+      </section>
+    </div>
+
+    <section class="cta wrap" id="contact" aria-labelledby="contact-h">
+      <h2 class="label" id="contact-h" style="font-size:1.25rem;color:var(--fg);font-family:var(--sans);font-weight:400;line-height:1.6;margin-bottom:1rem">Open to UX roles and conversations about public sector design</h2>
+      <div class="cta-row">
+        <a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=germainenghl@gmail.com">Email on Gmail</a>
+      </div>
+    </section>
+  </div>
+
+  <article id="project" class="wrap case" hidden></article>
+</main>
+
+<footer class="wrap">© 2026 Germaine</footer>
+
+<script>
+  /* Content: edit projects here. Each entry becomes a work row and a case study page. */
+  const projects = {
+    "one": {
+      title: "Stream",
+      logo: "streamhub-logo.png",
+      logoAlt: "StreamHub logo",
+      meta: "Lead UX designer, 2022 to present",
+      problem: "Project managers' workflow was everywhere. Planning, budgets, contracts and task tracking sat in separate systems across secured networks, so PMs spent more time chasing and consolidating data than managing projects.",
+      actions: "We ran iterative design sessions with 380 project managers, starting with PMs, then with 10 procurement specialists, 5 system admins, and 10 planners and auditors. The redesign brought the workflow into one intuitive interface connected to existing systems, split into two integrated components: a central hub for project data and a board for day-to-day task collaboration. We also tailored tasks to each project's compliance requirements, aggregated budget and schedule data across levels, and added an edit history so changes and handovers stay traceable.",
+      outcome: "STREAM gives PMs a single source of truth, reduces the touchpoints needed to pull data together, and keeps decisions traceable for audits. Due to confidentiality, I can't share the full details of this project."
+    },
+    "two": {
+      title: "PRIZM design system",
+      meta: "UX researcher and designer, 2023–2024",
+      problem: "[What was going wrong, and for whom.]",
+      actions: "[Research methods, the key insight, and the design decisions you made.]",
+      outcome: "[The measurable result, or what it enabled.]"
+    },
+    "three": {
+      title: "DLS",
+      meta: "Branding, 2024",
+      problem: "DLS is a learning app built around growth, connection and shared knowledge, but it needed a visual identity that expressed those qualities. Workshop findings described the product as simple at any point, connected, empowering and engaging.",
+      actions: "My design lead facilitated the workshops, which included affinity mapping and Crazy 8s sketching. I took the findings and developed the visual themes of connectivity and growth into two logo directions. Option 1, a tree made of connected nodes, represents growth and collaboration, and it was chosen and applied on the app. I developed a green colour palette linked to growth and balance, chose a rounded geometric typeface to keep the brand friendly, and governed the design work done by vendors to keep it consistent with the brand.",
+      outcome: "Option 1 was chosen and applied on the app, so the brand reflects the ideas of connection, growth and learning from the workshops."
+    }
+  };
+
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* Loader: count up, then slide away. Skipped after the first visit in a session. */
+  (function loader() {
+    const el = document.getElementById("loader");
+    let seen = false;
+    try { seen = sessionStorage.getItem("intro-seen") === "1"; } catch (e) {}
+    if (reduce || seen) { el.remove(); return; }
+    const count = document.getElementById("count");
+    const start = performance.now(), dur = 1300;
+    (function tick(now) {
+      const p = Math.min((now - start) / dur, 1);
+      count.textContent = Math.round(p * 100);
+      if (p < 1) { requestAnimationFrame(tick); return; }
+      el.classList.add("done");
+      setTimeout(() => el.remove(), 950);
+      try { sessionStorage.setItem("intro-seen", "1"); } catch (e) {}
+    })(start);
+  })();
+
+  /* Cursor trail: fine pointers only, off for reduced motion */
+  (function trail() {
+    const canvas = document.getElementById("trail");
+    if (reduce || !matchMedia("(pointer: fine)").matches) { canvas.remove(); return; }
+    const ctx = canvas.getContext("2d");
+    let pts = [];
+    const size = () => { canvas.width = innerWidth; canvas.height = innerHeight; };
+    size();
+    addEventListener("resize", size);
+    addEventListener("pointermove", e => {
+      pts.push({ x: e.clientX, y: e.clientY, t: performance.now() });
+      if (pts.length > 24) pts.shift();
+    });
+    (function draw(now) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      pts = pts.filter(p => now - p.t < 700);
+      for (const p of pts) {
+        const a = 1 - (now - p.t) / 700;
+        ctx.beginPath();
+        const r = 1 + 4 * a;
+        ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+        const g = ctx.createLinearGradient(p.x - r, p.y - r, p.x + r, p.y + r);
+        g.addColorStop(0, `rgba(139, 92, 246, ${a * 0.75})`);
+        g.addColorStop(1, `rgba(59, 130, 246, ${a * 0.75})`);
+        ctx.fillStyle = g;
+        ctx.fill();
+      }
+      requestAnimationFrame(draw);
+    })(performance.now());
+  })();
+
+  /* Work list, generated from the projects above */
+  document.getElementById("work-list").innerHTML = Object.entries(projects).map(([id, p]) =>
+    `<li><a href="#/project/${id}"><span class="w-title">${p.title}</span><span class="w-meta">${p.meta.split(", ").slice(0, 2).join(", ")}</span></a></li>`
+  ).join("");
+
+  /* Routing: #/project/ID shows a case study; other hashes scroll on the home page */
+  const home = document.getElementById("home");
+  const projectView = document.getElementById("project");
+
+  function renderProject(p) {
+    projectView.innerHTML = `
+      <a class="back" href="#work" aria-label="Back to work" title="Back to work"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/></svg></a>
+      ${p.logo ? `<img class="case-logo" src="${p.logo}" alt="${p.logoAlt}">` : ""}
+      <h1>${p.title}</h1>
+      <p class="meta">${p.meta}</p>
+      <section><h2>Problem</h2><p>${p.problem}</p></section>
+      <section><h2>What I did</h2><p>${p.actions}</p></section>
+      <section><h2>Outcome</h2><p class="outcome">${p.outcome}</p></section>`;
+  }
+
+  function route() {
+    const hash = location.hash;
+    const id = hash.startsWith("#/project/") ? hash.slice("#/project/".length) : null;
+    const apply = () => {
+      if (id && projects[id]) {
+        renderProject(projects[id]);
+        home.hidden = true;
+        projectView.hidden = false;
+        window.scrollTo(0, 0);
+      } else {
+        projectView.hidden = true;
+        home.hidden = false;
+        const target = /^#[A-Za-z][\w-]*$/.test(hash) ? document.querySelector(hash) : null;
+        if (target) target.scrollIntoView(); else window.scrollTo(0, 0);
+      }
+    };
+    if (document.startViewTransition && !reduce) document.startViewTransition(apply);
+    else apply();
+  }
+  addEventListener("hashchange", route);
+  route();
+
+</script>
+</body>
+</html>
