@@ -41,6 +41,13 @@
   #loader .loader-name { position: absolute; top: 1.5rem; left: clamp(1.25rem, 4vw, 3rem); margin: 0; font: 500 1.1rem var(--serif); }
   #count { font: 400 clamp(5rem, 20vw, 14rem)/1 var(--serif); font-variant-numeric: tabular-nums; letter-spacing: -0.04em; margin: 0; }
 
+  /* Scroll progress bar: a thin gradient line that fills as you read */
+  .progress {
+    position: fixed; top: 0; left: 0; width: 100%; height: 3px; z-index: 60;
+    background: linear-gradient(90deg, #8b5cf6, #3b82f6);
+    transform-origin: left; transform: scaleX(0);
+  }
+
   /* Cursor trail: decorative, desktop only */
   #trail { position: fixed; inset: 0; pointer-events: none; z-index: 50; }
 
@@ -54,7 +61,29 @@
   nav a:hover { color: var(--fg); }
 
   /* Hero */
-  .hero { min-height: 80vh; display: flex; flex-direction: column; justify-content: center; padding: 4rem 0; }
+  .hero { position: relative; min-height: 80vh; display: flex; flex-direction: column; justify-content: center; padding: 4rem 0; }
+  .scroll-cue {
+    position: absolute; left: 50%; bottom: 38px; transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+    color: var(--muted); text-decoration: none; font-size: 0.875rem;
+    transition: opacity 0.4s ease;
+  }
+  .scroll-cue:hover { color: var(--fg); }
+  .scroll-cue.is-hidden { opacity: 0; pointer-events: none; }
+  .mouse {
+    position: relative; width: 22px; height: 34px;
+    border: 1.5px solid currentColor; border-radius: 12px;
+  }
+  .wheel {
+    position: absolute; left: 50%; top: 6px; width: 3px; height: 6px; margin-left: -1.5px;
+    border-radius: 2px; background: var(--accent);
+    animation: wheel 1.6s ease-in-out infinite;
+  }
+  @keyframes wheel {
+    0% { opacity: 0; transform: translateY(0); }
+    30% { opacity: 1; }
+    100% { opacity: 0; transform: translateY(12px); }
+  }
   h1 { font: 500 clamp(2.75rem, 8vw, 7.5rem)/0.98 var(--serif); letter-spacing: -0.025em; margin: 0 0 2rem; max-width: 14ch; }
   .lede { color: var(--muted); font-size: 1.15rem; max-width: 56ch; margin: 0; }
 
@@ -62,19 +91,44 @@
   h2.label { font: 500 1.75rem var(--serif); margin: 0 0 2rem; }
 
   /* Work list */
-  .work-list { list-style: none; margin: 0; padding: 0; border-bottom: 1px solid var(--rule); }
+  .work-list { list-style: none; margin: 0 -1rem; padding: 0; border-bottom: 1px solid var(--rule); }
   .work-list li { border-top: 1px solid var(--rule); }
-  .work-list a { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; flex-wrap: wrap; padding: 1.75rem 0; text-decoration: none; }
-  .w-title { font: 500 clamp(1.6rem, 3.5vw, 2.6rem)/1.15 var(--serif); transition: transform 0.35s ease, color 0.35s ease; }
-  .w-meta { color: var(--muted); font-size: 0.95rem; }
+  .work-list a { display: flex; justify-content: flex-start; align-items: center; gap: 16px; flex-wrap: wrap; padding: 1.75rem 1rem; text-decoration: none; }
+  .w-title { font: 500 clamp(1.2rem, 2.2vw, 1.6rem)/1.15 var(--serif); transition: transform 0.35s ease, color 0.35s ease; }
+  .w-text { display: flex; flex-direction: column; gap: 0.35rem; }
+
+  /* Effects: nav underline that grows on hover */
+  nav a {
+    background: linear-gradient(currentColor, currentColor) no-repeat left bottom / 0% 1px;
+    transition: background-size 0.35s ease, color 0.2s ease;
+  }
+  nav a:hover { background-size: 100% 1px; }
+
+  /* Effects: a soft tint sweeps across each work row on hover */
+  .work-list a { position: relative; isolation: isolate; }
+  .work-list a::before {
+    content: ""; position: absolute; inset: 0; z-index: -1;
+    background: rgba(143, 211, 201, 0.06);
+    transform: scaleX(0); transform-origin: left;
+    transition: transform 0.45s ease;
+  }
+  .work-list a:hover::before, .work-list a:focus-visible::before { transform: scaleX(1); }
+
+  /* Effects: sections rise gently into view as you scroll (only when JS is on) */
+  .js .reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.8s ease, transform 0.8s ease; }
+  .js .reveal.is-visible { opacity: 1; transform: none; }
+  .w-meta { color: var(--muted); font-size: 0.95rem; transition: transform 0.35s ease; }
+  .w-arrow { color: var(--muted); flex-shrink: 0; margin-left: auto; transition: transform 0.35s ease, color 0.35s ease; }
+  .work-list a:hover .w-arrow, .work-list a:focus-visible .w-arrow { transform: translateX(4px); color: var(--accent); }
   .work-list a:hover .w-title, .work-list a:focus-visible .w-title { transform: translateX(0.75rem); color: var(--accent); }
+  .work-list a:hover .w-meta, .work-list a:focus-visible .w-meta { transform: translateX(0.75rem); }
 
   /* About */
   .about { display: grid; gap: 2rem; }
   .about p { max-width: 58ch; margin: 0 0 1rem; color: var(--muted); }
   .about p:first-child { color: var(--fg); font-size: 1.25rem; }
   .skills { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
-  .skills li { border: 1px solid var(--rule); padding: 0.8rem; font-size: 0.9rem; color: var(--muted); }
+  .skills li { border: 1px solid var(--rule); padding: 0.8rem; font-size: 0.9rem; color: var(--muted); width: fit-content; }
 
   /* Large CTA footer */
   .cta { padding-top: 3rem; padding-bottom: 3rem; border-top: 1px solid var(--rule); margin-top: 6rem; }
@@ -89,6 +143,14 @@
     text-decoration: none; cursor: pointer; font-size: 0.9rem; color: var(--muted);
   }
   .cta-row a:hover, .copy-email:hover { color: var(--fg); border-color: var(--muted); }
+  .cta-row a { position: relative; isolation: isolate; overflow: hidden; }
+  .cta-row a::before {
+    content: ""; position: absolute; inset: 0; z-index: -1;
+    background: linear-gradient(90deg, #8b5cf6, #3b82f6);
+    transform: scaleX(0); transform-origin: left; transition: transform 0.4s ease;
+  }
+  .cta-row a:hover::before, .cta-row a:focus-visible::before { transform: scaleX(1); }
+  .cta-row a:hover, .cta-row a:focus-visible { color: #fdfdfd; border-color: transparent; }
   #copy-status { color: var(--muted); font-size: 0.875rem; }
   footer { padding: 2rem 0 3rem; color: var(--muted); font-size: 0.875rem; }
 
@@ -129,6 +191,7 @@
   <p id="count">0</p>
 </div>
 <canvas id="trail" aria-hidden="true"></canvas>
+<div class="progress" id="progress" aria-hidden="true"></div>
 
 <a class="skip" href="#work">Skip to work</a>
 
@@ -149,6 +212,10 @@
       <section class="hero" id="top">
         <h1>Hi, I'm Germaine.</h1>
         <p class="lede">I design digital experiences as a UX designer with four years of experience in public sector services, focused on clarity and efficiency in complex, high-stakes systems.</p>
+        <a class="scroll-cue" id="scroll-cue" href="#work" aria-label="Scroll to selected work">
+          <span class="mouse"><span class="wheel"></span></span>
+          <span class="scroll-label">Scroll</span>
+        </a>
       </section>
 
       <section class="block" id="work" aria-labelledby="work-h">
@@ -203,10 +270,10 @@
     },
     "two": {
       title: "PRIZM design system",
-      meta: "UX researcher and designer, 2023–2024",
-      problem: "[What was going wrong, and for whom.]",
-      actions: "[Research methods, the key insight, and the design decisions you made.]",
-      outcome: "[The measurable result, or what it enabled.]"
+      meta: "Sole designer, local design system team, 2023–2024",
+      problem: "Projects were built from scratch, with limited shared components and patterns to guide them. As the number of projects grew, the lack of a unified library led to inconsistencies across modules, and the design language had no dedicated team to maintain it.",
+      actions: "I work as the sole designer in a local design team within PRIZM, the design system that brings together distributed systems under one brand. Local systems build on shared core components and design tokens, and carry their own branding. My work covers building and curating the components my projects need, defining design patterns, setting up the operations that help projects adopt the components, reviewing project requests, and aligning every project to the same branding.",
+      outcome: "The local system gives projects a shared set of components and patterns, and keeps them on the same branding. At programme level, PRIZM was reported to improve consistency and quality and to save time and resources. Due to confidentiality, I can't share the full details of this project. Read more about the programme in <a href='https://medium.com/design-bootcamp/re-engineering-design-systems-for-defence-1ed0360a1fd' target='_blank' rel='noopener'>Re-engineering Design Systems (for defence)</a> by Keh Linette, Bootcamp, 2023."
     },
     "three": {
       title: "DLS",
@@ -268,9 +335,49 @@
     })(performance.now());
   })();
 
+  /* Effects: progress bar fills as the page scrolls */
+  const progressBar = document.getElementById("progress");
+  addEventListener("scroll", () => {
+    const max = document.documentElement.scrollHeight - innerHeight;
+    progressBar.style.transform = `scaleX(${max > 0 ? scrollY / max : 0})`;
+  }, { passive: true });
+
+  /* Effects: reveal sections as they scroll into view */
+  document.documentElement.classList.add("js");
+  const revealEls = document.querySelectorAll("section.block, .cta");
+  revealEls.forEach(el => el.classList.add("reveal"));
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-visible");
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.15 });
+    revealEls.forEach(el => io.observe(el));
+  } else {
+    revealEls.forEach(el => el.classList.add("is-visible"));
+  }
+
+  /* User control: a click skips the intro loader */
+  const introEl = document.getElementById("loader");
+  if (introEl) {
+    introEl.addEventListener("click", () => {
+      introEl.classList.add("done");
+      setTimeout(() => introEl.remove(), 950);
+    }, { once: true });
+  }
+
+  /* Scroll cue: fade out once the visitor starts scrolling */
+  const cue = document.getElementById("scroll-cue");
+  addEventListener("scroll", () => {
+    cue.classList.toggle("is-hidden", scrollY > 80);
+  }, { passive: true });
+
   /* Work list, generated from the projects above */
   document.getElementById("work-list").innerHTML = Object.entries(projects).map(([id, p]) =>
-    `<li><a href="#/project/${id}"><span class="w-title">${p.title}</span><span class="w-meta">${p.meta.split(", ").slice(0, 2).join(", ")}</span></a></li>`
+    `<li><a href="#/project/${id}"><span class="w-text"><span class="w-title">${p.title}</span><span class="w-meta">${p.meta.split(", ").slice(0, 2).join(", ")}</span></span><svg class="w-arrow" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></a></li>`
   ).join("");
 
   /* Routing: #/project/ID shows a case study; other hashes scroll on the home page */
